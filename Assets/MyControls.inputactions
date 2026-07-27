@@ -1,0 +1,74 @@
+{
+    "name": "MyControls",
+    "maps": [
+        {
+            "name": "PC",
+            "id": "0778eced-4251-4bb4-9f57-c0e98d9cdcce",
+            "actions": [
+                {
+                    "name": "CameraDrag",
+                    "type": "Button",
+                    "id": "d9e337d7-5818-43d7-a21b-f24bb6dd146b",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "CameraMoveDelta",
+                    "type": "Value",
+                    "id": "edb770ae-6cfc-48cc-8486-7d537110deba",
+                    "expectedControlType": "Vector2",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
+                },
+                {
+                    "name": "CameraZoom",
+                    "type": "Value",
+                    "id": "621e2407-4c29-4525-a0dc-acd50953c80b",
+                    "expectedControlType": "Vector2",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "f76efd51-c80a-45db-8366-88cacee91a47",
+                    "path": "<Mouse>/middleButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "CameraDrag",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "b94c56a5-0f6c-48c3-88e6-4ff6f16196a2",
+                    "path": "<Mouse>/delta",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "CameraMoveDelta",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "57a25289-1a12-4439-ba37-f834050f21f8",
+                    "path": "<Mouse>/scroll",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "CameraZoom",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        }
+    ],
+    "controlSchemes": []
+}
