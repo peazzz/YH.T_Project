@@ -6,7 +6,7 @@
             "id": "0778eced-4251-4bb4-9f57-c0e98d9cdcce",
             "actions": [
                 {
-                    "name": "CameraDrag",
+                    "name": "CameraMoveDrag",
                     "type": "Button",
                     "id": "d9e337d7-5818-43d7-a21b-f24bb6dd146b",
                     "expectedControlType": "Button",
@@ -15,18 +15,27 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "CameraMoveDelta",
+                    "name": "CameraAngleDrag",
+                    "type": "Button",
+                    "id": "ed9e3ce6-d8dd-4441-b489-5b1cb73a5082",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "CameraZoom",
                     "type": "Value",
-                    "id": "edb770ae-6cfc-48cc-8486-7d537110deba",
+                    "id": "621e2407-4c29-4525-a0dc-acd50953c80b",
                     "expectedControlType": "Vector2",
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": true
                 },
                 {
-                    "name": "CameraZoom",
+                    "name": "CameraPointerDelta",
                     "type": "Value",
-                    "id": "621e2407-4c29-4525-a0dc-acd50953c80b",
+                    "id": "edb770ae-6cfc-48cc-8486-7d537110deba",
                     "expectedControlType": "Vector2",
                     "processors": "",
                     "interactions": "",
@@ -41,7 +50,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "CameraDrag",
+                    "action": "CameraMoveDrag",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -52,7 +61,18 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "CameraMoveDelta",
+                    "action": "CameraPointerDelta",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "0879f4f6-9319-49c7-b755-85d3355f7692",
+                    "path": "<Mouse>/rightButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "CameraAngleDrag",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
