@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39e663dbbdc4e154997d1f449817be5e, type: 3}
+  m_Name: ModelOptions
+  m_EditorClassIdentifier: 
+  optionsList:
+  - text: Sparrow
+    image: {fileID: 21300000, guid: 815f1f6775f5c624f86511d8b4b904ef, type: 3}
+    prefab: {fileID: 6788538757290762323, guid: ad4137f595ec8e2449cacca9df7d3735, type: 3}
+  - text: Pudu
+    image: {fileID: 21300000, guid: 3cd0059dc2f45744ca4626f0bf68f547, type: 3}
+    prefab: {fileID: 5279811246306103102, guid: 252ba5fa5d8167e42af72cf97baa830e, type: 3}
+  - text: Muskrat
+    image: {fileID: 21300000, guid: 688da430e2435ac4aa26ea73753dedff, type: 3}
+    prefab: {fileID: 4950779065795438720, guid: 8cb75dc2fdd63734988b8358f1314d25, type: 3}
+  - text: Colobus
+    image: {fileID: 21300000, guid: ff27a5c1d0ae4d64e883f153443c1333, type: 3}
+    prefab: {fileID: 6182162820492919152, guid: 84b7c8441f160174fa5c6f94cf397f0a, type: 3}
