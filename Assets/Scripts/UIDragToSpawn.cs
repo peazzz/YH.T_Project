@@ -50,9 +50,14 @@ public class UIDragToSpawn : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         // 獲取當前放開滑鼠時的狀態
         InputStateManager.MouseTargetState state = InputStateManager.Instance.CurrentState;
 
-        if (state == InputStateManager.MouseTargetState.OverGround)
+        if (state == InputStateManager.MouseTargetState.OverGround ||
+            state == InputStateManager.MouseTargetState.OverSpawnedObject)
         {
-            GameObject spawnedObject = Instantiate(_itemPrefab, _preview.transform.position, _preview.transform.rotation);
+            GameObject parentObj = GameObject.Find("SpawnedObjects");
+            Transform parentTransform = parentObj != null ? parentObj.transform : null;
+            GameObject spawnedObject = Instantiate(_itemPrefab, _preview.transform.position, _preview.transform.rotation, parentTransform);
+            spawnedObject.tag = "SpawnedObject";
+            spawnedObject.layer = LayerMask.NameToLayer("Interactable");
 
             // 開啟碰撞體
             if (spawnedObject.TryGetComponent<Collider>(out var col))
@@ -76,12 +81,13 @@ public class UIDragToSpawn : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         InputStateManager.MouseTargetState state = InputStateManager.Instance.CurrentState;
 
         // 只有在Ground Layer上才顯示
-        if (state == InputStateManager.MouseTargetState.OverGround)
+        if (state == InputStateManager.MouseTargetState.OverGround ||
+            state == InputStateManager.MouseTargetState.OverSpawnedObject)
         {
             if (!_preview.activeSelf) _preview.SetActive(true);
 
             Vector3 groundPosition = InputStateManager.Instance.LastGroundHit.point;
-            groundPosition.y += 0.5f;
+            groundPosition.y += 1f;
             _preview.transform.position = groundPosition;
         }
         else

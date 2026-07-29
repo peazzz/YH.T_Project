@@ -392,7 +392,7 @@ GameObject:
   - component: {fileID: 6338841574263709632}
   - component: {fileID: 8187451374493336663}
   - component: {fileID: -4371069123181838579}
-  - component: {fileID: 2607912760596447658}
+  - component: {fileID: -486505011618396757}
   m_Layer: 0
   m_Name: Gecko
   m_TagString: Untagged
@@ -499,8 +499,8 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!135 &2607912760596447658
-SphereCollider:
+--- !u!65 &-486505011618396757
+BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -518,7 +518,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.5
+  m_Size: {x: 0.5, y: 0.5, z: 1}
   m_Center: {x: 0, y: 0.2, z: 0}
 --- !u!1 &7657876676996022963
 GameObject:

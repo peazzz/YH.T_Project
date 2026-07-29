@@ -7,9 +7,10 @@ public class InputStateManager : MonoBehaviour
     // 定義滑鼠當前位置的枚舉狀態
     public enum MouseTargetState
     {
-        OverUI,      // 在UI上
-        OverGround,  // 在地圖（Ground 圖層）上
-        OverNothing  // 在空中/虛空（其他圖層或沒打到東西）
+        OverUI,              // 在UI上
+        OverSpawnedObject,   // 在已生成的物件（SpawnedObject）上
+        OverGround,          // 在地圖（Ground 圖層）上
+        OverNothing          // 在空中/虛空（其他圖層或沒打到東西）
     }
 
     // 單例模式實體
@@ -34,8 +35,7 @@ public class InputStateManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject); // 可選：跨場景不銷毀
 
-        // 預先取得 Ground 圖層遮罩
-        _groundLayerMask = 1 << LayerMask.NameToLayer("Ground");
+        _groundLayerMask = (1 << LayerMask.NameToLayer("Ground")) | (1 << LayerMask.NameToLayer("Interactable"));
     }
 
     private void Update()
@@ -60,8 +60,20 @@ public class InputStateManager : MonoBehaviour
             if (Physics.Raycast(ray, out RaycastHit hit, Mathf.Infinity, _groundLayerMask))
             {
                 LastGroundHit = hit; // 紀錄碰撞資訊
-                _currentState = MouseTargetState.OverGround;
-                return;
+
+                // 檢查打到的東西是不是已生成的物件
+                if (hit.collider.CompareTag("SpawnedObject"))
+                {
+                    _currentState = MouseTargetState.OverSpawnedObject;
+                    return;
+                }
+
+                // 檢查打到的東西是不是地圖地面
+                if (hit.collider.gameObject.layer == LayerMask.NameToLayer("Ground"))
+                {
+                    _currentState = MouseTargetState.OverGround;
+                    return;
+                }
             }
         }
 

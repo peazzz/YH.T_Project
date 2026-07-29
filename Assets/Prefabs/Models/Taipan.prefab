@@ -479,7 +479,7 @@ GameObject:
   - component: {fileID: 3961114142717461643}
   - component: {fileID: 3701583169001772672}
   - component: {fileID: -3688033485018432484}
-  - component: {fileID: -5468270412865614515}
+  - component: {fileID: -2972217227848108720}
   m_Layer: 0
   m_Name: Taipan
   m_TagString: Untagged
@@ -586,8 +586,8 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!135 &-5468270412865614515
-SphereCollider:
+--- !u!65 &-2972217227848108720
+BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -605,7 +605,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.5
+  m_Size: {x: 0.4, y: 0.8, z: 1}
   m_Center: {x: 0, y: 0.4, z: 0}
 --- !u!1 &5062559287153234616
 GameObject:

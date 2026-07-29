@@ -481,7 +481,7 @@ GameObject:
   - component: {fileID: 6795331777207300919}
   - component: {fileID: 6147876873679586677}
   - component: {fileID: 3820045862933720310}
-  - component: {fileID: -5495378392103788948}
+  - component: {fileID: -7818831684763082455}
   m_Layer: 0
   m_Name: Pudu
   m_TagString: Untagged
@@ -588,8 +588,8 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!135 &-5495378392103788948
-SphereCollider:
+--- !u!65 &-7818831684763082455
+BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -607,7 +607,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.5
+  m_Size: {x: 0.6, y: 1, z: 1}
   m_Center: {x: 0, y: 0.5, z: 0}
 --- !u!1 &5512041106863543837
 GameObject:
