@@ -55,11 +55,8 @@ public class CameraController : MonoBehaviour
         // 滑鼠中鍵按住時
         if (_moveDragAction.IsPressed())
         {
-            // 滑鼠x, y二維向量移動
             Vector2 delta = _pointerDeltaAction.ReadValue<Vector2>();
-            // 相機右方(x>0)，相機左方(x<0)
             Vector3 camRight = _mainCamera.transform.right;
-            // 相機前方(z>0)，相機後方(z<0)
             Vector3 camForward = _mainCamera.transform.forward;
 
             // y=0不影響相機高度(HandleZoom)
@@ -81,6 +78,8 @@ public class CameraController : MonoBehaviour
         // 滑鼠右鍵按住時
         if (_angleDragAction.IsPressed())
         {
+            if (InputStateManager.Instance.CurrentState == InputStateManager.MouseTargetState.OverUI)
+                return;
             // 滑鼠x, y二維向量移動
             Vector2 delta = _pointerDeltaAction.ReadValue<Vector2>();
 
@@ -97,6 +96,8 @@ public class CameraController : MonoBehaviour
 
         if (scrollDelta.y != 0)
         {
+            if (InputStateManager.Instance.CurrentState == InputStateManager.MouseTargetState.OverUI)
+                return;
             // 往上滾(y>0)=相機下降 ; 往下滾(y<0)=相機上升
             _camPos.y -= scrollDelta.y * _scrollSpeed * Time.deltaTime;
         }

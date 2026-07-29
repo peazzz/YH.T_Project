@@ -15,13 +15,13 @@ MonoBehaviour:
   optionsList:
   - text: Sparrow
     image: {fileID: 21300000, guid: 815f1f6775f5c624f86511d8b4b904ef, type: 3}
-    prefab: {fileID: 6788538757290762323, guid: ad4137f595ec8e2449cacca9df7d3735, type: 3}
+    prefab: {fileID: 6788538757290762323, guid: fc9a4568249db7948ba9edb339f1ed05, type: 3}
   - text: Pudu
     image: {fileID: 21300000, guid: 3cd0059dc2f45744ca4626f0bf68f547, type: 3}
-    prefab: {fileID: 5279811246306103102, guid: 252ba5fa5d8167e42af72cf97baa830e, type: 3}
+    prefab: {fileID: 5279811246306103102, guid: 0ed338ca46f293248a8e62d0e8e2a1bf, type: 3}
   - text: Muskrat
     image: {fileID: 21300000, guid: 688da430e2435ac4aa26ea73753dedff, type: 3}
-    prefab: {fileID: 4950779065795438720, guid: 8cb75dc2fdd63734988b8358f1314d25, type: 3}
+    prefab: {fileID: 4950779065795438720, guid: d3d57876f2ec556468f0d9cccdd9fa1f, type: 3}
   - text: Colobus
     image: {fileID: 21300000, guid: ff27a5c1d0ae4d64e883f153443c1333, type: 3}
-    prefab: {fileID: 6182162820492919152, guid: 84b7c8441f160174fa5c6f94cf397f0a, type: 3}
+    prefab: {fileID: 6182162820492919152, guid: c87111f9806e33c478b06ea4cee79eb1, type: 3}
