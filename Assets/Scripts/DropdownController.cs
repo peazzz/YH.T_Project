@@ -16,6 +16,7 @@ public class DropdownController : MonoBehaviour
         RegisterDropdownClickEvent();
     }
 
+    // DropdownOptionsData¸ê®Æ¶×¤JTMP_Dropdown
     void InitializeDropdown()
     {
         if (_dropdown == null || _optionsData == null) return;
@@ -33,6 +34,7 @@ public class DropdownController : MonoBehaviour
         _dropdown.RefreshShownValue();
     }
 
+    // 
     void RegisterDropdownClickEvent()
     {
         if (_dropdown == null) return;

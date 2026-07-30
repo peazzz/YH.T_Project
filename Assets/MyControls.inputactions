@@ -2,7 +2,7 @@
     "name": "MyControls",
     "maps": [
         {
-            "name": "PC",
+            "name": "Camera",
             "id": "0778eced-4251-4bb4-9f57-c0e98d9cdcce",
             "actions": [
                 {
@@ -84,6 +84,34 @@
                     "processors": "",
                     "groups": "",
                     "action": "CameraZoom",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        },
+        {
+            "name": "SpawnedObject",
+            "id": "b9356494-703f-4fdf-b44e-db14d445101d",
+            "actions": [
+                {
+                    "name": "Click",
+                    "type": "Button",
+                    "id": "a472f8b7-af5f-4886-b391-648ae2ce5d07",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "a568c697-1e60-46be-b6a9-cfbbe88009df",
+                    "path": "<Mouse>/leftButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Click",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

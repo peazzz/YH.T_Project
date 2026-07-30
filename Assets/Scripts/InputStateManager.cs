@@ -18,11 +18,11 @@ public class InputStateManager : MonoBehaviour
 
     [Header("狀態監控（唯讀）")]
     [SerializeField] private MouseTargetState _currentState = MouseTargetState.OverNothing;
-
     public MouseTargetState CurrentState => _currentState;
     public RaycastHit LastGroundHit { get; private set; }
 
     private int _groundLayerMask;
+    private MyControls _inputActions;
 
     private void Awake()
     {
@@ -36,6 +36,19 @@ public class InputStateManager : MonoBehaviour
         DontDestroyOnLoad(gameObject); // 可選：跨場景不銷毀
 
         _groundLayerMask = (1 << LayerMask.NameToLayer("Ground")) | (1 << LayerMask.NameToLayer("Interactable"));
+        _inputActions = new MyControls();
+    }
+
+    private void OnEnable()
+    {
+        _inputActions.Enable();
+        _inputActions.SpawnedObject.Click.started += ctx => HandleMouseClick();
+    }
+
+    private void OnDisable()
+    {
+        _inputActions.Disable();
+        _inputActions.SpawnedObject.Click.started -= ctx => HandleMouseClick();
     }
 
     private void Update()
@@ -79,6 +92,32 @@ public class InputStateManager : MonoBehaviour
 
         // 在空物件
         _currentState = MouseTargetState.OverNothing;
+    }
+
+    private void HandleMouseClick()
+    {
+        if (EditUIFunction.Instance != null &&
+           (EditUIFunction.Instance.IsPositionMode ||
+            EditUIFunction.Instance.IsRotationMode ||
+            EditUIFunction.Instance.IsScaleMode))
+           return;
+        // 如果滑鼠剛好指在已生成的物件上
+        if (_currentState == MouseTargetState.OverSpawnedObject)
+        {
+            Transform clickedObject = LastGroundHit.transform;
+            if (clickedObject != null)
+            {
+                EditUIDisplay.Instance.ShowUI(clickedObject);
+            }
+        }
+        // 如果點擊了空白地面或虛空，則隱藏 UI
+        else if (_currentState == MouseTargetState.OverGround || _currentState == MouseTargetState.OverNothing)
+        {
+            if (_currentState != MouseTargetState.OverUI)
+            {
+                EditUIDisplay.Instance.HideUI();
+            }
+        }
     }
 
     private bool CheckIsOverUILayer()
