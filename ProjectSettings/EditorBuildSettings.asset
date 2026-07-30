@@ -4,5 +4,8 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/OnWindows.unity
+    guid: 2d323848ea84e4f409d101c40a0fd7e7
   m_configObjects: {}
