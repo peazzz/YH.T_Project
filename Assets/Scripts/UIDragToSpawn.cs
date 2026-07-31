@@ -1,20 +1,32 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
+
+#if UNITY_ANDROID
+using UnityEngine.XR.ARFoundation;
+using UnityEngine.XR.ARSubsystems;
+#endif
 
 public class UIDragToSpawn : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
 {
     private GameObject _itemPrefab; // 要生成的 3D 物件原始 Prefab
-
-    // 預覽與輔助元件
     private GameObject _preview;     // 拖拽過程中停留在滑鼠上的懸空預覽模型實例
     private LineRenderer _guideLine; // 當前生成在場景中的垂直投影指引線實例
 
     [Header("指引線視覺設定")]
     [SerializeField] private LineRenderer _linePrefab; // 指引線的 Prefab 資源
 
-    /// <summary>
-    /// 初始化方法：由外部（如選單 Item）傳入該按鈕對應要生成的 3D 物件 Prefab
-    /// </summary>
+#if UNITY_ANDROID
+    // ==========================================
+    // Android AR 專用變數
+    // ==========================================
+    private ARRaycastManager _arRaycastManager;
+    private ARAnchorManager _arAnchorManager;
+    private static List<ARRaycastHit> s_Hits = new List<ARRaycastHit>();
+    private bool _hasValidPlacement = false;
+    private ARRaycastHit _lastPlaneHit;
+#endif
+
     public void Setup(GameObject prefab)
     {
         _itemPrefab = prefab;
@@ -22,73 +34,134 @@ public class UIDragToSpawn : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 
     private void Start()
     {
-        // 由預設的 Resources 資料夾中動態載入名為 "GuideLine" 的 LineRenderer 資源，
         if (_linePrefab == null)
         {
             _linePrefab = Resources.Load<LineRenderer>("GuideLine");
-
-            if (_linePrefab == null)
-            {
-                Debug.LogError("GuideLine Gone");
-            }
+            if (_linePrefab == null) Debug.LogError("GuideLine Gone");
         }
+
+#if UNITY_ANDROID
+        // Android 環境下自動尋找 AR 核心元件
+        _arRaycastManager = FindFirstObjectByType<ARRaycastManager>();
+        if (_arRaycastManager == null)
+        {
+            Debug.LogError("場景中找不到 ARRaycastManager！");
+        }
+
+        _arAnchorManager = FindFirstObjectByType<ARAnchorManager>();
+        if (_arAnchorManager == null)
+        {
+            Debug.LogError("場景中找不到 ARAnchorManager！無法將物件附著到 AR 平面。");
+        }
+#endif
     }
 
     // ==========================================
     // UI 拖拽生命週期事件
     // ==========================================
 
-    /// <summary>
-    /// 事件：當滑鼠/手指開始拖拽該 UI 元素時觸發
-    /// </summary>
     public void OnBeginDrag(PointerEventData eventData)
     {
+#if !UNITY_ANDROID
         if (eventData.button != PointerEventData.InputButton.Left) return;
+#endif
         if (_itemPrefab == null) return;
 
         _preview = Instantiate(_itemPrefab);
         InitPreviewComponent(_preview);
 
+#if UNITY_ANDROID
+        _preview.transform.localScale *= 0.2f;
+#endif
+
+#if !UNITY_ANDROID
         if (_linePrefab != null)
         {
             _guideLine = Instantiate(_linePrefab);
-            _guideLine.positionCount = 2; // 確保端點數量正確（0:空中端點, 1:地面端點）
+            _guideLine.positionCount = 2;
         }
+#endif
 
-        // 立即更新一次位置，防止生成的第一幀出現在原點
-        UpdatePreviewPosition();
+        UpdatePosition(eventData.position);
     }
 
-    /// <summary>
-    /// 事件：當滑鼠/手指持續拖拽移動時每幀觸發
-    /// </summary>
     public void OnDrag(PointerEventData eventData)
     {
+#if !UNITY_ANDROID
         if (eventData.button != PointerEventData.InputButton.Left) return;
+#endif
         if (_preview == null) return;
 
-        // 拖拽期間持續更新預覽模型與指引線的位置
-        UpdatePreviewPosition();
+        UpdatePosition(eventData.position);
     }
 
-    /// <summary>
-    /// 事件：當滑鼠放開、結束拖拽時觸發（判斷是否成功放置物件
-    /// </summary>
     public void OnEndDrag(PointerEventData eventData)
     {
+#if !UNITY_ANDROID
         if (eventData.button != PointerEventData.InputButton.Left) return;
+#endif
         if (_preview == null) return;
 
-        InputStateManager.MouseTargetState state = InputStateManager.Instance.CurrentState;
+        bool canPlace = false;
+        Vector3 spawnPosition = Vector3.zero;
 
-        // 只有當滑鼠停留在地面（Ground）或是其他已生成的物件上方時，才允許放置
-        if (state == InputStateManager.MouseTargetState.OverGround ||
-            state == InputStateManager.MouseTargetState.OverSpawnedObject)
+#if UNITY_ANDROID
+        // 放開手指時重新 Raycast，避免使用最後一次拖曳留下的舊命中位置。
+        UpdatePosition(eventData.position);
+
+        if (_hasValidPlacement)
+        {
+            ARPlane hitPlane = _lastPlaneHit.trackable as ARPlane;
+            if (hitPlane != null && _arAnchorManager != null)
+            {
+                ARAnchor anchor = _arAnchorManager.AttachAnchor(hitPlane, _lastPlaneHit.pose);
+                if (anchor != null)
+                {
+                    GameObject spawnedObject = Instantiate(
+                        _itemPrefab,
+                        _lastPlaneHit.pose.position,
+                        _preview.transform.rotation,
+                        anchor.transform);
+
+                    spawnedObject.transform.localScale *= 0.2f;
+                    spawnedObject.transform.position += Vector3.up * 0.2f;
+                    spawnedObject.tag = "SpawnedObject";
+                    spawnedObject.layer = LayerMask.NameToLayer("Interactable");
+
+                    foreach (Collider collider in spawnedObject.GetComponentsInChildren<Collider>(true)) collider.enabled = true;
+                    if (spawnedObject.TryGetComponent<Rigidbody>(out var rb))
+                    {
+                        rb.isKinematic = true;
+                        rb.useGravity = false;
+                    }
+                }
+                else
+                {
+                    Debug.LogWarning("無法建立 AR Anchor，物件未放置。");
+                }
+            }
+            else
+            {
+                Debug.LogWarning("找不到命中的 ARPlane 或 ARAnchorManager，物件未放置。");
+            }
+        }
+#else
+        // PC 判定
+        InputStateManager.MouseTargetState state = InputStateManager.Instance.CurrentState;
+        canPlace = (state == InputStateManager.MouseTargetState.OverGround || state == InputStateManager.MouseTargetState.OverSpawnedObject);
+        if (canPlace)
+        {
+            spawnPosition = InputStateManager.Instance.LastGroundHit.point;
+        }
+#endif
+
+        if (canPlace)
         {
             GameObject parentObj = GameObject.Find("SpawnedObjects");
             Transform parentTransform = parentObj != null ? parentObj.transform : null;
 
-            GameObject spawnedObject = Instantiate(_itemPrefab, _preview.transform.position, _preview.transform.rotation, parentTransform); //[cite: 5]
+            // 在計算好的位置生成
+            GameObject spawnedObject = Instantiate(_itemPrefab, spawnPosition, _preview.transform.rotation, parentTransform);
             spawnedObject.tag = "SpawnedObject";
             spawnedObject.layer = LayerMask.NameToLayer("Interactable");
 
@@ -96,47 +169,69 @@ public class UIDragToSpawn : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
             if (spawnedObject.TryGetComponent<Rigidbody>(out var rb))
             {
                 rb.isKinematic = false;
-                rb.useGravity = true;  
+                rb.useGravity = true;
             }
         }
 
         if (_preview != null) Destroy(_preview);
         if (_guideLine != null) Destroy(_guideLine.gameObject);
+
+#if UNITY_ANDROID
+        _hasValidPlacement = false;
+#endif
     }
 
     // ==========================================
-    // 內部輔助與更新運算邏輯
+    // 內部座標更新運算邏輯
     // ==========================================
 
-    /// <summary>
-    /// 更新預覽物件與指引線的 3D 世界座標
-    /// </summary>
-    private void UpdatePreviewPosition()
+    private void UpdatePosition(Vector2 screenPosition)
     {
+#if UNITY_ANDROID
+        // ------------------------------------------
+        // [Android 模式] AR 射線與平面偵測
+        // ------------------------------------------
+        s_Hits.Clear();
+        if (_arRaycastManager != null && _arRaycastManager.Raycast(screenPosition, s_Hits, TrackableType.PlaneWithinPolygon))
+        {
+            _hasValidPlacement = true;
+            _lastPlaneHit = s_Hits[0];
+
+            if (!_preview.activeSelf) _preview.SetActive(true);
+
+            // 預覽位置與最終放置位置一致：命中平面的世界 Y 軸 + 0.2。
+            Vector3 airPosition = _lastPlaneHit.pose.position + Vector3.up * 0.2f;
+
+            _preview.transform.position = airPosition;
+
+
+        }
+        else
+        {
+            _hasValidPlacement = false;
+            if (_preview.activeSelf) _preview.SetActive(false);
+        }
+#else
+        // ------------------------------------------
+        // [PC / 編輯器 模式] 舊版滑鼠射線
+        // ------------------------------------------
         InputStateManager.MouseTargetState state = InputStateManager.Instance.CurrentState;
 
-        // 若滑鼠停留在合法放置區域
-        if (state == InputStateManager.MouseTargetState.OverGround ||
-            state == InputStateManager.MouseTargetState.OverSpawnedObject)
+        if (state == InputStateManager.MouseTargetState.OverGround || state == InputStateManager.MouseTargetState.OverSpawnedObject)
         {
-            // 確保物件處於顯示狀態
             if (!_preview.activeSelf) _preview.SetActive(true);
             if (_guideLine != null && !_guideLine.gameObject.activeSelf) _guideLine.gameObject.SetActive(true);
 
-            // 獲取滑鼠射線打到地面的 3D 碰撞點座標
             Vector3 groundPosition = InputStateManager.Instance.LastGroundHit.point;
-
             Vector3 airPosition = groundPosition;
-            airPosition.y += 2f; // 懸空高度設定
+            airPosition.y += 2f; // PC 舊版懸空高度 2m
 
-            // 讓預覽模型保持在空中懸浮拖動
             _preview.transform.position = airPosition;
 
-            // 設定 LineRenderer 的兩個端點，連成一條垂直地面的指引線
             if (_guideLine != null)
             {
-                _guideLine.SetPosition(0, airPosition);    // 起點設在空中預覽物中心
-                _guideLine.SetPosition(1, groundPosition); // 終點設在正下方的地面點
+                _guideLine.SetPosition(0, airPosition);
+                _guideLine.SetPosition(1, groundPosition);
             }
         }
         else
@@ -144,11 +239,9 @@ public class UIDragToSpawn : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
             if (_preview.activeSelf) _preview.SetActive(false);
             if (_guideLine != null && _guideLine.gameObject.activeSelf) _guideLine.gameObject.SetActive(false);
         }
+#endif
     }
 
-    /// <summary>
-    /// 初始化預覽物件的組件狀態：將其物理組件關閉，防止拖拽時受重力掉落或撞飛場景物件
-    /// </summary>
     private void InitPreviewComponent(GameObject previewObj)
     {
         if (previewObj.TryGetComponent<Collider>(out var col)) col.enabled = false;

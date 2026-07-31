@@ -11,6 +11,11 @@ public class EditUIDisplay : MonoBehaviour
     [Header("位置偏移")]
     [SerializeField] private Vector3 _worldOffset = Vector3.zero; // 相對於 3D 物件世界座標的偏移量 (例如往上移 2 單位避免擋住模型)
 
+#if UNITY_ANDROID
+    [Header("AR UI 位置")]
+    [SerializeField] private float _arUIVerticalOffset = 0.05f;
+#endif
+
     private Transform _targetTransform; // 當前正在追蹤的 3D 物件目標
     public Transform TargetTransform => _targetTransform; // 對外開放的唯讀屬性
     private Canvas _canvas; // 此物件身上的 Canvas 元件
@@ -51,7 +56,11 @@ public class EditUIDisplay : MonoBehaviour
         if (_targetTransform == null || _canvas.worldCamera == null || _uiOffsetRect == null) return;
 
         // 計算目標物件在 3D 世界中的實際目標位置 (包含偏移量)
+        #if UNITY_ANDROID
+        Vector3 targetWorldPos = GetARUIWorldPosition(_targetTransform);
+#else
         Vector3 targetWorldPos = _targetTransform.position + _worldOffset;
+#endif
 
         // 將 3D 世界座標轉換為 2D 螢幕像素座標 (Screen Point)
         Vector3 screenPoint = _canvas.worldCamera.WorldToScreenPoint(targetWorldPos);
@@ -82,6 +91,24 @@ public class EditUIDisplay : MonoBehaviour
         }
     }
 
+#if UNITY_ANDROID
+    private Vector3 GetARUIWorldPosition(Transform target)
+    {
+        Renderer[] renderers = target.GetComponentsInChildren<Renderer>();
+        if (renderers.Length == 0) return target.position + _worldOffset;
+
+        Bounds combinedBounds = renderers[0].bounds;
+        for (int i = 1; i < renderers.Length; i++)
+        {
+            combinedBounds.Encapsulate(renderers[i].bounds);
+        }
+
+        return new Vector3(
+            combinedBounds.center.x,
+            combinedBounds.max.y + _arUIVerticalOffset,
+            combinedBounds.center.z);
+    }
+#endif
     /// <summary>
     /// 開啟 UI 顯示並指定要追蹤的 3D 目標物件
     /// </summary>

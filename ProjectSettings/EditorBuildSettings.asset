@@ -5,7 +5,13 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/OnWindows.unity
     guid: 2d323848ea84e4f409d101c40a0fd7e7
-  m_configObjects: {}
+  - enabled: 1
+    path: Assets/Scenes/OnAndroid.unity
+    guid: 164b36ef3d96f9f4091c2dc1de087d25
+  m_configObjects:
+    UnityEditor.XR.ARCore.ARCoreSettings: {fileID: 11400000, guid: 7bc63404263d876488130a0b065a2ef9, type: 2}
+    com.unity.xr.arfoundation.simulation_settings: {fileID: 11400000, guid: 2c3a6efa0374a2541b88a37177eae89c, type: 2}
+    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 8a93c872d68cc2e4fb509c33370da2f9, type: 2}
